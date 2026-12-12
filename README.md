@@ -1,0 +1,29 @@
+# NanoApps Rust SDK
+
+## Stage: Alpha
+## Status:
+- [x] Work with memory(manual)
+- [x] Create raw apps
+- [x] Trace it
+- [x] Create any raw primitives
+- [ ] Proper documentation
+- [ ] Touch
+- [ ] Accelerometer
+- [ ] Battery
+- [ ] GL
+- [ ] LVGL
+- [ ] Automatic work with memory
+- [ ] Something else
+
+## Template
+
+You can find it in `template/rust_test`
+
+## Installation
+
+1. Download source and unzip it
+2. Go to your NanoApps source folder and paste `rust_sdk` folder in the root of it
+3. Paste template(`rust_test` folder) into `apps` folder
+4. Open it and change it on your own
+5. Build and install it through `./start install <name of your app>`
+6. Test it on your iPod

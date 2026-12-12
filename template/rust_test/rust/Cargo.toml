@@ -1,0 +1,15 @@
+[package]
+name = "hb_rusttest"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+sdk_rust = {
+    path = "../../../sdk_rust"
+}
+
+[profile.release]
+panic = "abort"

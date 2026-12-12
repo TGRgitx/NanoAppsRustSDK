@@ -1,0 +1,185 @@
+use core::ffi::c_void;
+use core::ptr::{self, NonNull};
+use core::mem::transmute;
+use crate::{HB_SHARED_MAGIC, HB_SHARED_VERSION, HbShared};
+
+const A_HEAP_FREESIZE: usize = 0x08417824;
+const A_HEAP_LARGEST: usize = 0x0800cbb8;
+const A_HEAP_ALLOC: usize = 0x0842b440;
+const A_OP_DELETE: usize = 0x0842d86c;
+const HEAP_MEM_OBJECT: i32 = 2;
+
+type U32Void = extern "C" fn() -> u32;
+type AllocFn = extern "C" fn(u32, i32) -> *mut core::ffi::c_void;
+type FreeFn = extern "C" fn(*mut core::ffi::c_void);
+
+pub struct Os;
+impl Os{
+    pub const fn new() -> Os {
+        Os
+    }
+    pub fn free_bytes(&self) -> u32 {
+        unsafe {
+            transmute::<usize, U32Void>(A_HEAP_FREESIZE | 1)()
+        }
+    }
+
+    pub fn largest_block(&self) -> u32 {
+        unsafe {
+            transmute::<usize, U32Void>(A_HEAP_LARGEST | 1)()
+        }
+    }
+
+    pub fn alloc(&self, size: u32) -> Option<NonNull<u8>> {
+        let p = unsafe {
+            transmute::<usize, AllocFn>(A_HEAP_ALLOC | 1)(size, HEAP_MEM_OBJECT)
+        };
+        NonNull::new(p.cast())
+    }
+
+    pub unsafe fn free(&self, p:NonNull<u8>) {
+        unsafe {
+            transmute::<usize, FreeFn>(A_OP_DELETE | 1)(p.as_ptr().cast())
+        }
+    }
+
+}
+
+pub struct Heap {
+    os: Os
+}
+
+impl Heap {
+    pub fn new() -> Heap {
+        Heap {
+            os: Os::new()
+        }
+    }
+
+    pub fn free_bytes(&self) -> u32 {
+        self.os.free_bytes()
+    }
+
+    pub fn largest_block(&self) -> u32 {
+        self.os.largest_block()
+    }
+
+    fn alloc_raw(&self, len: u32) -> Option<NonNull<u8>> {
+        if len == 0 {
+            return None;
+        }
+
+        self.os.alloc(len)
+    }
+
+    unsafe fn free_raw(&self, p: NonNull<u8>) {
+        unsafe {
+            self.os.free(p)
+        }
+    }
+}
+
+impl Default for Heap {
+    fn default() -> Self {
+        Heap::new()
+    }
+}
+
+
+pub struct Scoped<'h> {
+    heap: &'h Heap,
+    ptr: NonNull<u8>,
+    len: u32,    
+}
+
+impl<'h> Scoped<'h> {
+    pub fn new(heap: &'h Heap, len: u32) -> Option<Self> {
+        let ptr = heap.alloc_raw(len)?;
+        Some(Scoped {
+            heap,
+            ptr,
+            len
+        })
+    }
+
+    pub fn len(&self) -> u32 {
+        self.len
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    pub fn as_mut_slice(&mut self) -> &mut [u8] {
+        unsafe {
+            core::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len as usize)
+        }
+    }
+}
+
+impl Drop for Scoped<'_> {
+    fn drop(&mut self) {
+        unsafe {
+            self.heap.free_raw(self.ptr);
+        }
+    }
+}
+
+pub struct AuxSlot {
+    shared: NonNull<HbShared>,
+}
+
+impl AuxSlot {
+    pub unsafe fn from_shared(shared: *mut HbShared) -> Option<AuxSlot> {
+        let shared = NonNull::new(shared)?;
+        let (m, v) = unsafe { 
+            ((*shared.as_ptr()).magic, (*shared.as_ptr()).version) 
+        };
+        if m != HB_SHARED_MAGIC || v != HB_SHARED_VERSION { 
+            return None; 
+        }
+        Some(AuxSlot { 
+            shared 
+        })
+    }
+
+    fn cell(&self) -> *mut *mut c_void {
+        unsafe { 
+            ptr::addr_of_mut!((*self.shared.as_ptr()).aux_block) 
+        }
+    }
+    fn read(&self) -> *mut c_void {
+        unsafe { 
+            self.cell().read_volatile() 
+        }
+    }
+    fn write(&mut self, v: *mut c_void) {
+        unsafe { 
+            self.cell().write_volatile(v) 
+        }
+    }
+
+    pub fn is_empty(&self) -> bool { 
+        self.read().is_null() 
+    }
+
+    pub fn release(&mut self, heap: &Heap) {
+        let p = self.read();
+        let Some(p) = NonNull::new(p.cast::<u8>()) else { 
+            return 
+        };
+        self.write(ptr::null_mut());
+        unsafe { 
+            heap.free_raw(p) 
+        }
+    }
+
+    pub fn alloc_install<'s>(&'s mut self, heap: &Heap, len: u32) -> Option<&'s mut [u8]> {
+        self.release(heap);
+        let p = heap.alloc_raw(len)?;
+        self.write(p.as_ptr().cast());
+        Some(unsafe {
+            core::slice::from_raw_parts_mut(p.as_ptr(), len as usize) 
+        })
+    }
+}
