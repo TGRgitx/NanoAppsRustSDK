@@ -1,42 +1,28 @@
 #![no_std]
-use sdk_rust::{HbSpoint, hb_raw_surface::{hb_raw_fill}, hb_trace_log, hb_heap::{Heap, Scoped}};
+use sdk_rust::{HbSpoint, hb_touch_mb::{hb_touch_snap_read}, hb_raw_surface::{hb_raw_fill, hb_raw_disc}};
 
-fn init(_w: i32, _h: i32) {
-    let heap = Heap::new();
-    let a = heap.free_bytes();
-    {
-        let Some(mut t) = Scoped::new(&heap, 32768) 
-        else {
-            return;    
-        };
-        let s = t.as_mut_slice();
-        for i in 0..s.len() {
-            s[i] = (i as u8) ^ 0x5A;
-        }
-            
-        let mut ok = true;
-        for i in 0..s.len() {
-            if s[i] != (i as u8) ^ 0x5A {
-                ok = false;
-            }
-        }
+const COLORS: [u32; 8] = [
+    0x00E63946, // Coral red
+    0x00F4A261, // Sandy orange
+    0x00E9C46A, // Mustard yellow
+    0x002A9D8F, // Teal
+    0x00264653, // Dark slate blue
+    0x00457B9D, // Steel blue
+    0x009B5DE5, // Purple
+    0x00F15BB5, // Bright pink
+];
 
-        let b = heap.free_bytes();
-        hb_raw_fill(
-            if ok {
-                0x0000FF00
-            } else {
-                0x00FF0000
-            }
-            );
-        hb_trace_log!("SC_IN", b, 32768);
+fn init(_w: i32, _h: i32) {}
+
+fn frame(_t: &HbSpoint) {
+    hb_raw_fill(0x000000);
+
+    for(q, f) in hb_touch_snap_read().fingers().iter().enumerate() {
+        if f.active {
+            hb_raw_disc(f.x, f.y, 20, COLORS[q]);
+        }
     }
-
-    let c = heap.free_bytes();
-    hb_trace_log!("SC_OUT", a, c);
 }
-
-fn frame(_t: &HbSpoint) {}
 
 sdk_rust::hb_raw_app!(init, frame);
 

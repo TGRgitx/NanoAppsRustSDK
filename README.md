@@ -6,8 +6,8 @@
 - [x] Create raw apps
 - [x] Trace it
 - [x] Create any raw primitives
+- [X] Touch(even multitouch)
 - [ ] Proper documentation
-- [ ] Touch
 - [ ] Accelerometer
 - [ ] Battery
 - [ ] GL

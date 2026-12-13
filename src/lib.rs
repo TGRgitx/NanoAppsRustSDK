@@ -1,13 +1,24 @@
 #![no_std]
 
+use core::{ffi::c_void, sync::atomic::{AtomicU32, AtomicI32}};
+
 pub mod hb_heap;
 pub mod hb_raw_surface;
 pub mod hb_trace;
+pub mod hb_touch_mb;
 
 pub use hb_trace::hb_trace_log;
 
+
 pub const HB_SHARED_MAGIC: u32 = 0x48534248; // 'HBSH'
 pub const HB_SHARED_VERSION: u32 = 2;
+
+mod ffi {
+    use super::HbShared;
+    unsafe extern "C" {
+        pub static hb_shared: *mut HbShared;
+    }
+}
 
 #[repr(C)]
 pub struct HbSpoint {
@@ -17,17 +28,24 @@ pub struct HbSpoint {
 }
 
 #[repr(C)]
+pub struct HbTouchSnap {
+    pub magic: AtomicU32,
+    pub seq: AtomicU32,
+    pub finger: [[AtomicI32; 4]; 8],
+}
+
+#[repr(C)]
 pub struct HbShared {
     pub magic: u32,
     pub version: u32,
-    pub touch: [i32; 4],
-    pub aux_block: *mut core::ffi::c_void,
+    pub touch: [AtomicI32; 4],
+    pub aux_block: *mut c_void,
     pub screenshot_mode: u8,
     pub statusbar_demo: u8,
     pub pad: [u8; 2],
     pub trace: Option<unsafe extern "C" fn(*const u8, u32, u32)>,
     pub prepare_unload: Option<unsafe extern "C" fn() -> i32>,
-    pub touch_snap: [u32; 34],
+    pub touch_snap: HbTouchSnap,
     pub preboot: [u32; 4],
     pub statusicon: [u32; 2],
 }
@@ -44,4 +62,13 @@ macro_rules! hb_raw_app {
             $frame(t)
         }
     };
+}
+
+pub fn hb_shared() -> Option<&'static HbShared> {
+    let p = unsafe {
+        ffi::hb_shared
+    };
+    unsafe {
+        p.as_ref()
+    }
 }
