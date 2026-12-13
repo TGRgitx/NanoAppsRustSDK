@@ -7,7 +7,7 @@
 - [x] Trace it
 - [x] Create any raw primitives
 - [X] Touch(even multitouch)
-- [ ] Proper documentation
+- [X] Proper documentation(almost like that, not ideal but it can be counted)
 - [ ] Accelerometer
 - [ ] Battery
 - [ ] GL
@@ -27,3 +27,8 @@ You can find it in `template/rust_test`
 4. Open it and change it on your own
 5. Build and install it through `./start install <name of your app>`
 6. Test it on your iPod
+
+## Docs
+You can build it with command: 
+`cargo doc` 
+in the `sdk_rust` root folder

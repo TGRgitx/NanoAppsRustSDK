@@ -1,3 +1,9 @@
+//! Raw Surface basics for raw apps
+//! 
+//! Direct-draw Silver surface runtime
+//! 
+//! Build: RAW_SURFACE := 1 in the app Makefile (HBAppKind 1 — same view as an
+//! LVGL surface). The framebuffer is XRGB8888, row-major.
 mod ffi {
     unsafe extern "C" {
         pub safe fn hb_raw_fb() -> *mut u32;
@@ -6,7 +12,7 @@ mod ffi {
     }
 }
 
-
+/// Representing Surface as a structure
 pub struct Surface {
     fb: &'static mut [u32],
     w: i32,
@@ -34,6 +40,8 @@ impl Surface {
 
 }
 
+/// Draws a rectangle
+/// hb_raw_fill_rect(x, y, width, height, color in XRGB888)
 pub fn hb_raw_fill_rect(mut x: i32, mut y: i32, mut w: i32, mut h: i32, mut rgb: u32) {
     let Some(surf) = Surface::get() else {
         return;
@@ -68,10 +76,12 @@ pub fn hb_raw_fill_rect(mut x: i32, mut y: i32, mut w: i32, mut h: i32, mut rgb:
 
 }
 
+/// Fills all screen with color in XRGB888
 pub fn hb_raw_fill(rgb: u32) {
     hb_raw_fill_rect(0, 0, ffi::hb_raw_w(), ffi::hb_raw_h(), rgb);
 }
 
+/// Draws rectangle ouline 
 pub fn hb_raw_rect_outline(x: i32, y: i32, w: i32, h: i32, t: i32, rgb: u32) {
     if t <= 0 {
         return;
@@ -83,6 +93,7 @@ pub fn hb_raw_rect_outline(x: i32, y: i32, w: i32, h: i32, t: i32, rgb: u32) {
     hb_raw_fill_rect(x + w - t, y, t, h, rgb);
 }
 
+/// Draws a circle
 pub fn hb_raw_disc(cx: i32, cy: i32, mut r: i32, mut rgb: u32) {
     let Some(surf) = Surface::get() else {
         return;
@@ -111,6 +122,7 @@ pub fn hb_raw_disc(cx: i32, cy: i32, mut r: i32, mut rgb: u32) {
     }
 }
 
+/// Copies picture from the buffer
 pub fn hb_raw_blit(mut x: i32, mut y: i32, mut w: i32, mut h: i32, src: &[u32]) {
     let Some(surf) = Surface::get() else {
         return;

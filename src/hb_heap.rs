@@ -13,31 +13,31 @@ type U32Void = extern "C" fn() -> u32;
 type AllocFn = extern "C" fn(u32, i32) -> *mut core::ffi::c_void;
 type FreeFn = extern "C" fn(*mut core::ffi::c_void);
 
-pub struct Os;
+struct Os;
 impl Os{
-    pub const fn new() -> Os {
+    const fn new() -> Os {
         Os
     }
-    pub fn free_bytes(&self) -> u32 {
+    fn free_bytes(&self) -> u32 {
         unsafe {
             transmute::<usize, U32Void>(A_HEAP_FREESIZE | 1)()
         }
     }
 
-    pub fn largest_block(&self) -> u32 {
+    fn largest_block(&self) -> u32 {
         unsafe {
             transmute::<usize, U32Void>(A_HEAP_LARGEST | 1)()
         }
     }
 
-    pub fn alloc(&self, size: u32) -> Option<NonNull<u8>> {
+    fn alloc(&self, size: u32) -> Option<NonNull<u8>> {
         let p = unsafe {
             transmute::<usize, AllocFn>(A_HEAP_ALLOC | 1)(size, HEAP_MEM_OBJECT)
         };
         NonNull::new(p.cast())
     }
 
-    pub unsafe fn free(&self, p:NonNull<u8>) {
+    unsafe fn free(&self, p:NonNull<u8>) {
         unsafe {
             transmute::<usize, FreeFn>(A_OP_DELETE | 1)(p.as_ptr().cast())
         }
@@ -45,6 +45,16 @@ impl Os{
 
 }
 
+/// Base structure for creating OS Heap pointers
+/// 
+/// You can also create data here, as with other types
+/// of memory allocation, but I highly recommend doing this
+/// only for specific purpores
+/// Becase...
+/// KEEP IN MIND that 
+/// YOU MUST allocate and release buffers YOURSELF,
+/// othewise YOU MAY CREATE BUGS LIKE IN C/C++.
+/// REMEMBER YOU ARE ESSENTIALLY HERE ON YOUR OWN.
 pub struct Heap {
     os: Os
 }
@@ -85,7 +95,10 @@ impl Default for Heap {
     }
 }
 
-
+/// Scoped Type of data
+/// 
+/// This data lives until it goes out of scope in the code
+/// in which it was defined. 
 pub struct Scoped<'h> {
     heap: &'h Heap,
     ptr: NonNull<u8>,
@@ -125,6 +138,10 @@ impl Drop for Scoped<'_> {
     }
 }
 
+/// AuxSlot Type of data
+/// 
+/// This data lives until the release() method is executed 
+/// or the application is closed.
 pub struct AuxSlot {
     shared: NonNull<HbShared>,
 }

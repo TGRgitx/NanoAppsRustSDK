@@ -5,6 +5,8 @@ mod ffi {
     }
 }
 
+/// macro hb_trace_log!(&Tag, v1, v2);
+/// for logging into standard system of tracing
 #[macro_export]
 macro_rules! hb_trace_log {
     ($tag:literal, $a:expr, $b:expr) => {{
@@ -13,6 +15,8 @@ macro_rules! hb_trace_log {
     }};
 }
 
+/// Specific array-like struct for some checks
+/// To be simple: this is just &str, but with some checks
 pub struct Tag([u8; 9]);
 
 impl Tag {
@@ -30,6 +34,7 @@ impl Tag {
         Tag(out)
     }
 }
+
 
 pub fn hb_trace_log(tag: &Tag, v1: u32, v2: u32) {
     unsafe {
