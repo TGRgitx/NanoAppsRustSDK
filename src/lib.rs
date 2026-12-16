@@ -8,6 +8,7 @@
 
 use core::{ffi::c_void, sync::atomic::{AtomicU32, AtomicI32}};
 
+pub mod hb_accel;
 pub mod hb_heap;
 pub mod hb_raw_surface;
 pub mod hb_trace;

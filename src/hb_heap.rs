@@ -74,7 +74,7 @@ impl Heap {
         self.os.largest_block()
     }
 
-    fn alloc_raw(&self, len: u32) -> Option<NonNull<u8>> {
+    pub fn alloc_raw(&self, len: u32) -> Option<NonNull<u8>> {
         if len == 0 {
             return None;
         }
@@ -82,7 +82,7 @@ impl Heap {
         self.os.alloc(len)
     }
 
-    unsafe fn free_raw(&self, p: NonNull<u8>) {
+    pub unsafe fn free_raw(&self, p: NonNull<u8>) {
         unsafe {
             self.os.free(p)
         }

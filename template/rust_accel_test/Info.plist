@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>	<string>com.tgr.rat</string>
+	<key>CFBundleName</key>		<string>RAT</string>
+	<key>CFBundleExecutable</key>	<string>rust_accel_test</string>
+	<key>HBAppKind</key>			<integer>1</integer>
+	<key>HBIconGlyph</key>		<string>gauge-high</string>
+	<key>HBIconColor</key>		<string>#c468ee</string>
+</dict>
+</plist>

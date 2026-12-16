@@ -1,4 +1,4 @@
-APP_NAME := rust_test
+APP_NAME := rust_touch_test
 RAW_SURFACE := 1
 SRCS     := 
 
