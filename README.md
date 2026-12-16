@@ -8,7 +8,7 @@
 - [x] Create any raw primitives
 - [X] Touch(even multitouch)
 - [X] Proper documentation(almost like that, not ideal but it can be counted)
-- [ ] Accelerometer
+- [x] Accelerometer
 - [ ] Battery
 - [ ] GL
 - [ ] LVGL
