@@ -8,11 +8,17 @@
 
 use core::{ffi::c_void, sync::atomic::{AtomicU32, AtomicI32}};
 
+mod hb_diag;
+
 pub mod hb_accel;
+pub mod hb_font;
+pub mod hb_hash;
 pub mod hb_heap;
 pub mod hb_raw_surface;
-pub mod hb_trace;
+pub mod hb_rtc;
+pub mod hb_text;
 pub mod hb_touch_mb;
+pub mod hb_trace;
 
 pub use hb_trace::hb_trace_log;
 
@@ -53,7 +59,7 @@ pub struct HbShared {
     pub version: u32,
     /// Resident-latched touch mailbox [magic, x, y, pressed] (see hb_touch_mb.rs)
     pub touch: [AtomicI32; 4],
-    /// One app-owned hb_os_alloc block the resident frees on unload (hb_heap.rs)
+    /// One app-owned hb_os_alloc block the resident frees on unload (see hb_heap.rs)
     pub aux_block: *mut c_void,
     pub screenshot_mode: u8,
     pub statusbar_demo: u8,
@@ -66,6 +72,8 @@ pub struct HbShared {
     pub touch_snap: HbTouchSnap,
     pub preboot: [u32; 4],
     pub statusicon: [u32; 2],
+    pub bt: [u32; 2],
+    pub net: [u32; 2],
 }
 
 /// Macro for creating cycle of raw app
@@ -92,4 +100,17 @@ pub fn hb_shared() -> Option<&'static HbShared> {
     unsafe {
         p.as_ref()
     }
+}
+
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo) -> ! {
+    let loc = _info.location();
+    match loc {
+        Some(loc) => {
+            hb_trace_log!("APPCRASH", loc.line(), loc.column());
+            hb_trace_log!("APPFILE", crate::hb_hash::fnv1a32(loc.file().as_bytes()), 0x0)
+        },
+        None => hb_trace_log!("APPCRASH", 0x0, 0x0),
+    }
+    loop {}
 }

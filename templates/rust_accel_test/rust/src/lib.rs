@@ -37,8 +37,3 @@ fn bar(y: i32, v: i32, color: u32) {
     };
     hb_raw_fill_rect(x0, y, len, 8, color);
 }
-
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    loop {}
-}

@@ -9,15 +9,19 @@
 - [X] Touch(even multitouch)
 - [X] Proper documentation(almost like that, not ideal but it can be counted)
 - [x] Accelerometer
+- [X] RTC
+- [X] More raw functions (strings and digits render)
+- [X] Standard tracing(through panic and runtime errors and warns)
+- [X] Hash module (for now there only FNV-1A 32bit)
 - [ ] Battery
 - [ ] GL
 - [ ] LVGL
 - [ ] Automatic work with memory
 - [ ] Something else
 
-## Template
+## Templates
 
-You can find it in `template/rust_test`
+You can find it in `templates/`
 
 ## Installation
 

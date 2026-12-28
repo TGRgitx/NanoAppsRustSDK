@@ -1,4 +1,4 @@
-//! Raw Surface basics for raw apps
+//! hb_raw_surface.rs - Raw Surface basics for raw apps
 //! 
 //! Direct-draw Silver surface runtime
 //! 

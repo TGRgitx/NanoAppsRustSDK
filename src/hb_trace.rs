@@ -1,3 +1,5 @@
+//! hb_trace.rs - breadcrumb ring that survives a panic reboot.
+
 mod ffi {
     use core::ffi::c_char;
     unsafe extern "C" {

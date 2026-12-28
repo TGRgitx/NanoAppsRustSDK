@@ -25,8 +25,3 @@ fn frame(_t: &HbSpoint) {
 }
 
 sdk_rust::hb_raw_app!(init, frame);
-
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    loop {}
-}
