@@ -1,8 +1,8 @@
-//! hb_raw_surface.rs - Raw Surface basics for raw apps
+//! Raw Surface basics for raw apps
 //! 
 //! Direct-draw Silver surface runtime
 //! 
-//! Build: RAW_SURFACE := 1 in the app Makefile (HBAppKind 1 — same view as an
+//! Build: `RAW_SURFACE` := 1 in the app Makefile (`HBAppKind` 1 — same view as an
 //! LVGL surface). The framebuffer is XRGB8888, row-major.
 mod ffi {
     unsafe extern "C" {
@@ -41,7 +41,7 @@ impl Surface {
 }
 
 /// Draws a rectangle
-/// hb_raw_fill_rect(x, y, width, height, color in XRGB888)
+/// `hb_raw_fill_rect(x, y, width, height, color in XRGB888);`
 pub fn hb_raw_fill_rect(mut x: i32, mut y: i32, mut w: i32, mut h: i32, mut rgb: u32) {
     let Some(surf) = Surface::get() else {
         return;

@@ -1,4 +1,4 @@
-//! hb_rtc.c — read and set current date/time through the OS clock
+//! Read and set current date/time through the OS clock
 //! service.
 
 use core::{ffi::c_void, mem::transmute};
@@ -29,7 +29,7 @@ fn days_in_month(year: u16, month: u8) -> u8 {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
         2 => {
-            if year % 4 == 0 {
+            if year.is_multiple_of(4) {
                 29
             } else {
                 28
@@ -42,7 +42,7 @@ fn days_in_month(year: u16, month: u8) -> u8 {
 fn date_validation(year: u16, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> bool {
     let valid_days = days_in_month(year, month);
 
-    if day < 1 || day > valid_days || year < 2000 || year >= 2100 || month < 1 || month > 12 {
+    if day < 1 || day > valid_days || !(2000..2100).contains(&year) || !(1..=12).contains(&month) {
         let v = u32::from(year) << 16 | u32::from(month) << 8 | u32::from(day);
         hb_warn(WARNING_RTC_SET_WRONG_DATE, v);
         return false;
@@ -118,7 +118,7 @@ fn write_raw(seconds: u8, minutes: u8, hours: u8, day_of_month: u8, month: u8, y
     buf[10] = seconds;
     
     set(tmgr, buf.as_mut_ptr());
-    return true;
+    true
 }
 
 /// Reads datetime from RTC

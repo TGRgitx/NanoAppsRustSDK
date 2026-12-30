@@ -39,7 +39,7 @@ impl Os{
 
     unsafe fn free(&self, p:NonNull<u8>) {
         unsafe {
-            transmute::<usize, FreeFn>(A_OP_DELETE | 1)(p.as_ptr().cast())
+            transmute::<usize, FreeFn>(A_OP_DELETE | 1)(p.as_ptr().cast());
         }
     }
 
@@ -82,9 +82,15 @@ impl Heap {
         self.os.alloc(len)
     }
 
+    /// Releases block of memory, allocated earlier in this heap
+    /// 
+    /// # Safety
+    /// Pointer `p` needs to be getted by calling [`Heap::alloc_raw`] exactly this instance `Heap`.
+    /// Memory on address `p` mustn't be released earlier (double-free).
+    /// After call this function there mustn't be any active references or pointers on released memory.
     pub unsafe fn free_raw(&self, p: NonNull<u8>) {
         unsafe {
-            self.os.free(p)
+            self.os.free(p);
         }
     }
 }
@@ -138,15 +144,23 @@ impl Drop for Scoped<'_> {
     }
 }
 
-/// AuxSlot Type of data
+/// `AuxSlot` Type of data
 /// 
-/// This data lives until the release() method is executed 
+/// This data lives until the `release()` method is executed 
 /// or the application is closed.
 pub struct AuxSlot {
     shared: NonNull<HbShared>,
 }
 
 impl AuxSlot {
+    /// Creates an `AuxSlot` wrapper around a raw pointer to a shared [`HbShared`] structure
+    /// 
+    /// Returns `None`, if `shared` == `null` or not matching `magic` or `version`
+    /// 
+    /// # Safety
+    /// If `shared` != `null`, it must be correctly aligned and points on valid, initialised instance [`HbShared`].
+    /// Piece of memory, that `shared` points must remains vaild all lifetime returned `AuxSlot`.
+    /// Access to field `aux_block` through methods `AuxSlot` mustn't call data races for any other threads, cores or hardware interrupts.
     pub unsafe fn from_shared(shared: *mut HbShared) -> Option<AuxSlot> {
         let shared = NonNull::new(shared)?;
         let (m, v) = unsafe { 
@@ -172,7 +186,7 @@ impl AuxSlot {
     }
     fn write(&mut self, v: *mut c_void) {
         unsafe { 
-            self.cell().write_volatile(v) 
+            self.cell().write_volatile(v);
         }
     }
 
@@ -187,7 +201,7 @@ impl AuxSlot {
         };
         self.write(ptr::null_mut());
         unsafe { 
-            heap.free_raw(p) 
+            heap.free_raw(p);
         }
     }
 

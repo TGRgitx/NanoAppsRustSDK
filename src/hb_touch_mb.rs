@@ -6,12 +6,12 @@ use crate::{HbShared, hb_shared};
 
 /// Magic of Touch Mailbox
 const HB_TOUCH_MB_MAGIC: u32 = 0x54504e54;
-/// Magic of Touch Snap for MultiTouch
+/// Magic of Touch Snap for Multi-Touch
 const HB_TOUCH_SNAP_MAGIC: u32 = 0x504e5354;
 /// Empty Snap Struct
 const SNAP_EMPTY: i32 = 0xff;
 
-/// TouchMb enum for states of touch
+/// Enum for states of touch
 /// 
 /// Unavailable: Touch coordinates cannot be retrieved
 /// Up: saves last coords of finger; 
@@ -44,7 +44,7 @@ impl TouchMb {
     }
 }
 
-/// Touch enum for states of multitouch
+/// Enum for states of multitouch
 /// 
 /// Unavailable: Touch coordinates cannot be retrieved
 /// Idle: saves last coords of last finger; 
@@ -144,8 +144,6 @@ fn read_snap(shared: &HbShared) ->  Option<[Finger; 8]> {
     Some(out)
 }
 
-/// function hb_touch_mb_read()
-/// 
 /// Just usual getter of states or coods of finger
 pub fn hb_touch_mb_read() -> TouchMb {
     match hb_shared().and_then(read_mailbox) {
@@ -161,8 +159,6 @@ pub fn hb_touch_mb_read() -> TouchMb {
     }
 }
 
-/// function hb_touch_snap_read()
-/// 
 /// Usual getter of states or coods of fingers
 pub fn hb_touch_snap_read() -> Touch {
     match hb_shared().and_then(read_snap) {

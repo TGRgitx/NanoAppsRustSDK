@@ -1,4 +1,4 @@
-//! hb_hash.rs - my own hash functions module
+//! My own hash functions module
 //! 
 //! I created it 'cause orig C SDK don't have one
 //! This might be helpful for other devs
@@ -6,10 +6,14 @@
 //! functions for some operations
 //! (if of course I add... more of these... functions)
 
-const FNV1A32_OFFSET_BASIS: u32 = 0x811C9DC5;
+/// Basis number for start hashing
+pub const FNV1A32_OFFSET_BASIS: u32 = 0x811C9DC5;
 const FNV1A32_FNV_PRIME: u32 = 0x01000193;
 
-const fn fnv1a32_update(current: u32, data: &[u8]) -> u32 {
+/// FNV-1A 32 bit variant hash updator function
+/// 
+/// (Opened it for specific algorithms)
+pub const fn fnv1a32_update(current: u32, data: &[u8]) -> u32 {
     let mut c = current;
     let mut i = 0;
 
@@ -29,7 +33,5 @@ const fn fnv1a32_update(current: u32, data: &[u8]) -> u32 {
 /// Used for APPCRASH and APPFILE markers and you
 /// can use it for smth else
 pub const fn fnv1a32(data: &[u8]) -> u32 {
-    let hash = fnv1a32_update(FNV1A32_OFFSET_BASIS, data);
-
-    hash
+    fnv1a32_update(FNV1A32_OFFSET_BASIS, data)
 }

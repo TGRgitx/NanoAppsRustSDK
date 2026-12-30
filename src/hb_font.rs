@@ -1,11 +1,11 @@
-//! hb_font.rs - ASCII text rendering using a built-in 8x8 bitmap font.
+//! ASCII text rendering using a built-in 8x8 bitmap font.
 //! 
 //! There it's using basic raw commands instead of
 //! Direct MIPI drawing in the original for more compatibility with
 //! C SDK and more safety
 //! 
 //! Font glyphs (96 chars, 0x20..0x7F) extracted from Linux's
-//! lib/fonts/font_8x8.c (GPL-2.0). Confined to this file so license
+//! `lib/fonts/font_8x8.c` (GPL-2.0). Confined to this file so license
 //! implications stay localized.
 //!
 //! hb_draw_char(x, y, c, scale, fg, bg) draws one glyph at the given
@@ -17,7 +17,7 @@
 use crate::{hb_diag::{WARNING_DRAW_CHAR_CHAR_NOT_EXIST_IN_CHARMAP, WARNING_DRAW_CHAR_SCALE_EQ_0, hb_warn}, hb_raw_surface::hb_raw_fill_rect};
 
 /// 8x8 ASCII font, indices 0..95 cover characters 0x20..0x7F.
-/// Extracted from Linux lib/fonts/font_8x8.c (GPL-2.0).
+/// Extracted from Linux `lib/fonts/font_8x8.c` (GPL-2.0).
 static HB_FONT8X8: [[u8; 8]; 96] = [
     [ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ], // 0x20 ' '
     [ 0x18, 0x3c, 0x3c, 0x18, 0x18, 0x00, 0x18, 0x00 ], // 0x21 '!'
@@ -140,15 +140,15 @@ pub fn hb_raw_draw_char(x: i32, y: i32, c: char, scale: u8, fg: u32, bg: u32) {
     };
 
     let u = c as u32;
-    if u < 0x20 || u > 0x7F {
+    if !(0x20..=0x7F).contains(&u) {
         hb_warn(WARNING_DRAW_CHAR_CHAR_NOT_EXIST_IN_CHARMAP, u);
     }
 
     let glyph = hb_font8x8_glyph(c);
 
-    for row in 0..8 {
+    for (row, &bits) in glyph.iter().enumerate() {
         for col in 0..8 {
-            let lit = glyph[row] & (0x80 >> col) != 0;
+            let lit = bits & (0x80 >> col) != 0;
             let color = if lit {
                 fg
             } else {

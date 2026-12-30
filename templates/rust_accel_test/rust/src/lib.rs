@@ -1,6 +1,6 @@
 #![no_std]
 use core::sync::atomic::{Ordering, AtomicU32};
-use sdk_rust::{hb_trace_log, HbSpoint, hb_touch_mb::{hb_touch_snap_read}, hb_accel::hb_accel_read_milli_g, hb_raw_surface::{hb_raw_fill, hb_raw_fill_rect, hb_raw_disc}};
+use sdk_rust::{hb_trace_log, HbSpoint, hb_raw_surface::{hb_raw_fill, hb_raw_fill_rect, hb_raw_disc}};
 
 static FRAMES: AtomicU32 = AtomicU32::new(0);
 

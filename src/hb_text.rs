@@ -1,6 +1,6 @@
-//! hb_text.c - text/digit rendering using a built-in 8x8 bitmap font.
+//! Text/Digit rendering using a built-in 8x8 bitmap font.
 //!
-//! Uses hb_font for drawing like a char
+//! Uses `hb_font` for drawing like a char
 //! instead of C SDK direct MIPI drawing
 //!
 //! Digit rendering is atomic per glyph (set window + 8 strips). The OS
@@ -12,20 +12,20 @@ use crate::{hb_diag::{WARNING_DRAW_DIGIT_DIGIT_MORE_THAN_15, WARNING_DRAW_UINT_N
 const HB_TEXT_SCALE: u8 = 4;
 
 fn draw_hex(x: i32, y: i32, v: u32, n_digits: u8, fg: u32, bg: u32) {
-    let nw = (8 * HB_TEXT_SCALE) as i32;
+    let nw = i32::from(8 * HB_TEXT_SCALE);
     let mut v = v;
 
     for i in (0..n_digits).rev() {
         let sym = (v & 0xF) as u8;
-        hb_raw_draw_digit(x + i as i32 * nw, y, sym, fg, bg);
-        v >>= 4
+        hb_raw_draw_digit(x + i32::from(i) * nw, y, sym, fg, bg);
+        v >>= 4;
     }
 }
 
 /// Renders hex digit
 pub fn hb_raw_draw_digit(x: i32, y: i32, digit: u8, fg: u32, bg: u32) {
     let d = if digit > 15 {
-        hb_warn(WARNING_DRAW_DIGIT_DIGIT_MORE_THAN_15, digit as u32);
+        hb_warn(WARNING_DRAW_DIGIT_DIGIT_MORE_THAN_15, u32::from(digit));
         0
     } else {
         digit
@@ -44,19 +44,19 @@ pub fn hb_raw_draw_uint(x: i32, y: i32, n: u32, n_digits: u8, fg: u32, bg: u32) 
     }
 
     let nd = if n_digits > 10 {
-        hb_warn(WARNING_DRAW_UINT_NDIGITS_MORE_THAN_10, n_digits as u32);
+        hb_warn(WARNING_DRAW_UINT_NDIGITS_MORE_THAN_10, u32::from(n_digits));
         10
     } else {
         n_digits
     };
 
-    let nw = (8 * HB_TEXT_SCALE) as i32;
+    let nw = i32::from(8 * HB_TEXT_SCALE);
     let mut n = n;
 
     for i in (0..nd).rev() {
         let num = (n % 10) as u8;
-        hb_raw_draw_digit(x + i as i32 * nw, y, num, fg, bg);
-        n /= 10
+        hb_raw_draw_digit(x + i32::from(i) * nw, y, num, fg, bg);
+        n /= 10;
     }
 }
 
@@ -67,7 +67,7 @@ pub fn hb_raw_draw_hex16(x: i32, y: i32, v: u16, fg: u32, bg: u32) {
 
 /// Render a 32-bit hex value as 8 hex characters (no '0x' prefix).
 /// 
-/// Uses HB_DIGIT_W per character — total width = 8 * HB_DIGIT_W.
+/// Uses `HB_DIGIT_W` per character — total width = 8 * `HB_DIGIT_W`.
 pub fn hb_raw_draw_hex32(x: i32, y: i32, v: u32, fg: u32, bg: u32) {
     draw_hex(x, y, v, 8, fg, bg);
 }

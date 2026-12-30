@@ -13,7 +13,9 @@
 - [X] More raw functions (strings and digits render)
 - [X] Standard tracing(through panic and runtime errors and warns)
 - [X] Hash module (for now there only FNV-1A 32bit)
-- [ ] Battery
+- [X] Battery
+- [X] `clippy` pass(only usual for now)
+- [ ] Exit function(postponted till best times)
 - [ ] GL
 - [ ] LVGL
 - [ ] Automatic work with memory

@@ -1,4 +1,5 @@
-//! hb_accel.rs — read 3-axis accelerometer samples.
+//! Read 3-axis accelerometer samples.
+//! 
 //! The OS runs a high-priority accelerometer task that polls the
 //! hardware and stores each sample into a global accel struct at
 //! 0x08a91e50 (3 × int32_t = X, Y, Z raw). The scale factor
@@ -30,11 +31,10 @@ pub fn hb_accel_read_raw() -> [i32; 3] {
 /// any floating-point ops.
 pub fn hb_accel_read_milli_g() -> [i32; 3] {
     let raw = hb_accel_read_raw();
-    let out = [
+    
+    [
         ((raw[0] as i64 * 1000) >> 16) as i32,
         ((raw[1] as i64 * 1000) >> 16) as i32,
         ((raw[2] as i64 * 1000) >> 16) as i32,
-    ];
-
-    out
+    ]
 }
